@@ -1,14 +1,14 @@
 {
-  "name": "APPNAME",
+  "name": "bean-snake",
   "private": true,
   "packageManager": "pnpm@10.30.3",
   "engines": { "node": ">=22" },
   "pnpm": { "onlyBuiltDependencies": ["esbuild"] },
   "scripts": {
-    "dev": "pnpm --filter @APPNAME/web dev",
-    "build": "pnpm --filter @APPNAME/web build",
-    "preview": "pnpm --filter @APPNAME/web preview",
-    "typecheck": "pnpm --filter @APPNAME/web exec tsc -b",
-    "test": "pnpm --filter @APPNAME/web test"
+    "dev": "pnpm --filter @bean-snake/web dev",
+    "build": "pnpm --filter @bean-snake/web build",
+    "preview": "pnpm --filter @bean-snake/web preview",
+    "typecheck": "pnpm --filter @bean-snake/web exec tsc -b",
+    "test": "pnpm --filter @bean-snake/web test"
   }
 }

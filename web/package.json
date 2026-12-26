@@ -1,5 +1,5 @@
 {
-  "name": "@APPNAME/web",
+  "name": "@bean-snake/web",
   "private": true,
   "type": "module",
   "scripts": {
