@@ -1,91 +1,77 @@
-import { useEffect, useRef } from "react";
+import { type PointerEvent, type RefObject, useEffect, useRef } from 'react';
+import type { Dir } from '../lib/engine';
+import type { Runner } from '../lib/runner';
 
-export interface Controls {
-  keys: Set<string>;
-  mouse: { x: number; y: number; down: boolean };
-  touch: { x: number; y: number; active: boolean };
-}
+const KEYS: Record<string, Dir> = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  KeyW: 'up',
+  KeyS: 'down',
+  KeyA: 'left',
+  KeyD: 'right',
+};
+const SWIPE = 18; // pixels
 
-/**
- * Reusable input hook tracking keyboard, mouse, and touch state.
- * Returns a stable ref-based object that updates every frame without re-renders.
- */
-export function useControls(): Controls {
-  const controlsRef = useRef<Controls>({
-    keys: new Set(),
-    mouse: { x: 0, y: 0, down: false },
-    touch: { x: 0, y: 0, active: false },
-  });
+export const toward = (dx: number, dy: number): Dir =>
+  Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
 
+/** Keyboard, swipes, and pausing when the player looks away. */
+export function useControls(runner: Runner, area: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
-    const controls = controlsRef.current;
-
-    function onKeyDown(e: KeyboardEvent) {
-      controls.keys.add(e.key);
-      // Prevent arrow key page scrolling
-      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
-        e.preventDefault();
-      }
-    }
-
-    function onKeyUp(e: KeyboardEvent) {
-      controls.keys.delete(e.key);
-    }
-
-    function onMouseMove(e: MouseEvent) {
-      controls.mouse.x = e.clientX;
-      controls.mouse.y = e.clientY;
-    }
-
-    function onMouseDown() {
-      controls.mouse.down = true;
-    }
-
-    function onMouseUp() {
-      controls.mouse.down = false;
-    }
-
-    function onTouchStart(e: TouchEvent) {
-      const t = e.touches[0];
-      if (t) {
-        controls.touch.x = t.clientX;
-        controls.touch.y = t.clientY;
-        controls.touch.active = true;
-      }
-    }
-
-    function onTouchMove(e: TouchEvent) {
-      const t = e.touches[0];
-      if (t) {
-        controls.touch.x = t.clientX;
-        controls.touch.y = t.clientY;
-      }
-    }
-
-    function onTouchEnd() {
-      controls.touch.active = false;
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mousedown", onMouseDown);
-    window.addEventListener("mouseup", onMouseUp);
-    window.addEventListener("touchstart", onTouchStart);
-    window.addEventListener("touchmove", onTouchMove);
-    window.addEventListener("touchend", onTouchEnd);
-
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mousedown", onMouseDown);
-      window.removeEventListener("mouseup", onMouseUp);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const dir = KEYS[e.code];
+      const onButton = e.target instanceof Element && e.target.closest('button, a') !== null;
+      const toggles = e.code === 'KeyP' || ((e.code === 'Space' || e.code === 'Enter') && !onButton);
+      if (!dir && !toggles) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (dir) runner.steer(dir);
+      else runner.toggle();
     };
-  }, []);
+    const pause = () => runner.pause();
+    const onHide = () => document.hidden && pause();
+    // The topbar's rules and about panels take focus when they open.
+    const onFocus = (e: FocusEvent) => e.target instanceof Element && e.target.closest('[role=dialog]') && pause();
+    const still = (e: Event) => e.preventDefault();
+    const box = area.current;
+    addEventListener('keydown', onKey);
+    addEventListener('blur', pause);
+    document.addEventListener('visibilitychange', onHide);
+    document.addEventListener('focusin', onFocus);
+    box?.addEventListener('touchmove', still, { passive: false });
+    box?.addEventListener('contextmenu', still);
+    return () => {
+      removeEventListener('keydown', onKey);
+      removeEventListener('blur', pause);
+      document.removeEventListener('visibilitychange', onHide);
+      document.removeEventListener('focusin', onFocus);
+      box?.removeEventListener('touchmove', still);
+      box?.removeEventListener('contextmenu', still);
+    };
+  }, [runner, area]);
 
-  return controlsRef.current;
+  // Keep the finger down and draw an L to turn twice.
+  const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
+  const lift = () => {
+    swipe.current = null;
+  };
+  return {
+    onPointerDown: (e: PointerEvent) => {
+      swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    },
+    onPointerMove: (e: PointerEvent) => {
+      const from = swipe.current;
+      if (from?.id !== e.pointerId) return;
+      const dx = e.clientX - from.x;
+      const dy = e.clientY - from.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE) return;
+      swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      runner.steer(toward(dx, dy));
+    },
+    onPointerUp: lift,
+    onPointerCancel: lift,
+  };
 }

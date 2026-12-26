@@ -15,34 +15,46 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-key: var(--key);
+  --color-key-ink: var(--key-ink);
+  --color-bean: var(--bean);
+  --color-bean-ink: var(--bean-ink);
   --font-display: "Fraunces", serif;
 }
 
 /* Fonts loaded via <link> in index.html (Manrope + Fraunces from Google Fonts) */
 
 :root {
+  color-scheme: light dark;
+
   /* Neutrals */
-  --paper: #ffffff;
-  --ink: #1a1a1a;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --line-strong: #d1d5db;
-  --panel: #f9fafb;
+  --paper: #ffc531;
+  --ink: #17301f;
+  --muted: #6b5a2a;
+  --line: #f0b010;
+  --line-strong: #c98f00;
+  --panel: #fff6dc;
 
   /* Status */
-  --success: #16a34a;
-  --warning: #d97706;
-  --danger: #dc2626;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #c2281a;
 
   /* Accent */
-  --accent: #2563eb;
-  --accent-soft: #eff6ff;
+  --accent: #c2281a;
+  --accent-soft: #ffe3d6;
+
+  /* Buttons */
+  --key: #17301f;
+  --key-ink: #fff3cf;
+  --bean: #ff4d3d;
+  --bean-ink: #2b0703;
 
   /* Layout */
   --radius: 1.25rem;
 
   /* Game background (required by the brand-tokens check) */
-  --bg: #ffffff;
+  --bg: #ffc531;
 
   /* Fonts */
   font-family: "Manrope", system-ui, sans-serif;
@@ -50,21 +62,25 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0f0f0f;
-    --ink: #f5f5f5;
-    --muted: #9ca3af;
-    --line: #2d2d2d;
-    --line-strong: #404040;
-    --panel: #1a1a1a;
+    --paper: #1c1a10;
+    --ink: #ffe9b0;
+    --muted: #b8a878;
+    --line: #34301c;
+    --line-strong: #57502f;
+    --panel: #29261a;
 
-    --success: #22c55e;
-    --warning: #fbbf24;
-    --danger: #ef4444;
+    --success: #5ddb3c;
+    --warning: #ffc531;
+    --danger: #ff7a6b;
 
-    --accent-soft: #1a2e26;
+    --accent: #ff7a6b;
+    --accent-soft: #43231b;
+
+    --key: #ffc531;
+    --key-ink: #1c1a10;
 
     /* Game background (required by the brand-tokens check) */
-    --bg: #0f0f0f;
+    --bg: #1c1a10;
   }
 }
 
